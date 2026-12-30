@@ -1,7 +1,14 @@
 class Solution:
     def pivotIndex(self, nums: list[int]) -> int:
+        total = sum(nums)
+        left_sum = 0
+
         for i, num in enumerate(nums):
-            if sum(nums[0:i]) == sum(nums[i+1:]):
+            right_sum = total - left_sum - num
+
+            if left_sum == right_sum:
                 return i
+
+            left_sum += num
 
         return -1
