@@ -1,24 +1,27 @@
 ## 28.3.1 Problem in My Own Words
 
-I am given a string containing two types of senators: `R`, representing the Radiant party, and `D`, representing the Dire party. Each senator gets a turn in the order they appear in the original string. When a senator gets their turn, they can ban one senator from the opposing party, preventing that senator from participating in any future rounds.
-
-The process continues until all senators from one party have been banned. My task is to determine which party wins and return either `"Radiant"` or `"Dire"`.
+I am given a string containing two types of senators: `R` (Radiant) and `D` (Dire). Each senator gets a turn in the order they appear and can ban one senator from the opposing party. The process continues until only one party remains. I need to return `"Radiant"` or `"Dire"`.
 
 ## 28.3.2 Key Idea / Pattern
 
-The main idea is to use two separate queues, one for Radiant senators and another for Dire senators. Instead of storing the letters themselves, I store their original indices (positions) in the string. This allows me to determine which senator gets to act first because the senator with the smaller index always has the earlier turn.
+Use two queues to simulate the senators' turns:
 
-I use the FIFO principle of a queue to process senators in their correct order. When a senator survives a round, I give them another turn by adding the length of the original string to their current index. This represents their next turn in the following round while maintaining the correct order.
+- `R` stores the indices of Radiant senators.
+- `D` stores the indices of Dire senators.
+
+We store indices instead of just letters because the smaller index determines who acts first. When a senator survives a round, their next turn is placed after the current round by adding the original string length to their index.
 
 ## 28.3.3 Step-by-Step Approach
 
-First, I create two empty queues using `deque`, one called `R` for Radiant and another called `D` for Dire. I then loop through the original string using `enumerate()` to get both the index and the character of each senator. If the character is `"R"`, I append its index to the Radiant queue; otherwise, I append it to the Dire queue.
-
-After filling both queues, I use a `while` loop that continues as long as both queues contain senators. Inside the loop, I compare the first indices of both queues. If the first Radiant index is smaller, Radiant gets to act first. I remove the acting Radiant senator and the first Dire senator because that Dire senator has been banned. Then I append the surviving Radiant senator's updated index, calculated by adding the original string length.
-
-If the first Dire index is smaller, the same process happens in reverse. I remove the acting Dire senator and the first Radiant senator, then append the updated index of the surviving Dire senator. This process continues until one of the queues becomes empty.
-
-Finally, I check which queue still contains senators. If `R` is not empty, I return `"Radiant"`. Otherwise, I return `"Dire"`.
+1. Import `deque` and create two empty queues.
+2. Use `enumerate()` to visit each senator and store their index in the appropriate queue.
+3. Continue while both queues contain senators.
+4. Compare the first indices:
+   - If `R[0] < D[0]`, Radiant acts first.
+   - Otherwise, Dire acts first.
+5. Remove the acting senator and the first opposing senator because they have been banned.
+6. Add the surviving senator's next-turn index (`old_index + len(senate)`) to their queue. This places them at the end of the next round.
+7. When one queue becomes empty, return the name of the party that remains.
 
 ## 28.3.4 Walkthrough on an Example
 
@@ -28,51 +31,44 @@ Finally, I check which queue still contains senators. If `R` is not empty, I ret
 senate = "RRDDD"
 ```
 
-The original indices are:
-
-```python
-# Index:   0  1  2  3  4
-# Senate:  R  R  D  D  D
-```
-
-The initial queues are:
+First, store the indices of each party:
 
 ```python
 R = [0, 1]
 D = [2, 3, 4]
 ```
 
-The original string has a length of `5`, which means I add `5` to the index of every surviving senator when giving them another turn.
+The original string length is `5`.
 
-**Turn 1:** I compare the first indices: Radiant has `0`, while Dire has `2`. Since `0 < 2`, Radiant acts first and bans the Dire senator at index `2`. Radiant survives and gets another turn at index `0 + 5 = 5`.
+**Turn 1:** Radiant acts because `0 < 2`. It bans Dire at index `2` and returns at index `0 + 5 = 5`.
 
 ```python
 R = [1, 5]
 D = [3, 4]
 ```
 
-**Turn 2:** I compare the first indices again: Radiant has `1`, while Dire has `3`. Since `1 < 3`, Radiant acts first again and bans the Dire senator at index `3`. The surviving Radiant senator gets another turn at index `1 + 5 = 6`.
+**Turn 2:** Radiant acts because `1 < 3`. It bans Dire at index `3` and returns at index `1 + 5 = 6`.
 
 ```python
 R = [5, 6]
 D = [4]
 ```
 
-**Turn 3:** Now Radiant has index `5`, while Dire has index `4`. Since `4 < 5`, Dire acts first and bans the Radiant senator at index `5`. Dire survives and gets another turn at index `4 + 5 = 9`.
+**Turn 3:** Dire acts because `4 < 5`. It bans Radiant at index `5` and returns at index `4 + 5 = 9`.
 
 ```python
 R = [6]
 D = [9]
 ```
 
-**Turn 4:** Radiant has index `6`, while Dire has index `9`. Since `6 < 9`, Radiant acts first and bans the remaining Dire senator.
+**Turn 4:** Radiant acts because `6 < 9`. It bans the remaining Dire senator.
 
 ```python
 R = [11]
 D = []
 ```
 
-The Dire queue is now empty, meaning no Dire senators remain. Therefore, Radiant wins.
+Dire has no senators remaining, so Radiant wins.
 
 **Output:**
 
@@ -84,26 +80,26 @@ The Dire queue is now empty, meaning no Dire senators remain. Therefore, Radiant
 
 **Time Complexity: O(n)**
 
-I process each senator using the two queues. Every senator is removed from their queue at most once because each senator can only be banned once. Therefore, the total number of queue operations is proportional to the original string length, making the time complexity O(n).
+We visit every senator once to place their index into the appropriate queue. During the simulation, each senator is removed at most once, and queue operations such as `append()` and `popleft()` take O(1) time. Therefore, the total time grows linearly with the number of senators, giving O(n).
 
 **Space Complexity: O(n)**
 
-I use two queues to store the indices of the Radiant and Dire senators. In the worst case, all senators are stored in these queues, so the additional space required is O(n).
+We use two queues to store the indices of the senators. In the worst case, all `n` senators are stored across these queues. Therefore, the extra space required grows linearly with the input size, giving O(n).
 
 ## 28.3.6 Edge Cases
 
-If the string contains only Radiant senators, such as `"RRR"`, the Dire queue remains empty from the beginning, so Radiant wins immediately. The same applies if the string contains only Dire senators, such as `"DDD"`, where Dire wins.
-
-Another important case is when both parties have only one senator, such as `"RD"`. Radiant acts first because its index is smaller, bans Dire, and wins. If the order is `"DR"`, Dire acts first and wins instead.
-
-The solution also handles situations where one party has more senators than the other, because the queues automatically remove banned senators and continue processing the surviving ones in the correct order.
+- **Only Radiant:** `"RRR"` → `"Radiant"`
+- **Only Dire:** `"DDD"` → `"Dire"`
+- **Radiant acts first:** `"RD"` → `"Radiant"`
+- **Dire acts first:** `"DR"` → `"Dire"`
+- **Unequal party sizes:** `"RRDDD"` → `"Radiant"`
 
 ## 28.3.7 Attempts and Mistakes
 
-In my first attempt, I correctly created two queues and used `enumerate()` to store the indices of the Radiant and Dire senators. However, I initially forgot the `in` keyword in my `enumerate()` loop and needed to correct the syntax.
+In my first attempt, I correctly created two queues and tried to store the senators' indices using `enumerate()`. However, I made a few mistakes:
 
-I also initially used `popleft` without parentheses. Since `popleft` is a method, I needed to call it using `popleft()` to actually remove an element from the queue.
+1. **Incorrect syntax:** I forgot `in` in the loop. The correct syntax is `for i, sen in enumerate(senate):`.
+2. **Missing parentheses:** I wrote `popleft` instead of `popleft()`, so the method was not executed.
+3. **Incorrect updated index:** I initially appended only `len(senate)`. Instead, I needed to add the original string length to the senator's current index, such as `r + len(senate)`.
 
-Another important mistake was appending only `len(senate)` to the queue. This would give every surviving senator the same updated index. I corrected this by first saving the senator's current index using `popleft()` and then appending that saved index plus the original string length.
-
-Through this problem, I learned how two queues can work together to simulate turns in a game. I also understood how adding the original string length allows a surviving senator to participate in the next round without losing the correct order of turns.
+I learned how two queues can simulate turns in a game and how updating indices preserves the correct order across rounds.
